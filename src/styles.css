@@ -183,6 +183,53 @@ select:focus-visible {
   background: #fff;
 }
 
+.filter-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 13px;
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.filter-headline span,
+.filter-headline small {
+  display: block;
+}
+
+.filter-headline span {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.filter-headline small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.reset-button {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  background: #fff;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  color: var(--ink);
+  border-color: #aab8b2;
+  background: #f6f8f6;
+}
+
 .work-section {
   padding-bottom: 14px;
   margin-bottom: 13px;
@@ -453,8 +500,8 @@ select:focus-visible {
 
 .results-panel {
   min-height: 0;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   background: #f7f8f6;
 }
 
@@ -627,11 +674,63 @@ select:focus-visible {
 }
 
 .results-list {
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   padding: 10px 10px 18px;
   scrollbar-width: thin;
   scrollbar-color: #c8d1cc transparent;
+}
+
+.compare-strip {
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 6px 18px;
+  border-bottom: 1px solid var(--soft-line);
+  color: var(--green-dark);
+  background: #f1f7f4;
+  font-size: 10px;
+}
+
+.compare-strip > div:first-child,
+.compare-strip-actions,
+.compare-strip-actions button {
+  display: flex;
+  align-items: center;
+}
+
+.compare-strip > div:first-child {
+  gap: 5px;
+}
+
+.compare-strip strong {
+  font-size: 10px;
+}
+
+.compare-strip-actions {
+  gap: 7px;
+}
+
+.compare-strip-actions button {
+  height: 25px;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid #9abcb3;
+  border-radius: 4px;
+  color: var(--green-dark);
+  background: #fff;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.compare-strip-actions button.strip-clear {
+  padding: 0;
+  border-color: transparent;
+  color: var(--muted);
+  background: transparent;
 }
 
 .result-card {
@@ -678,6 +777,28 @@ select:focus-visible {
   color: #b44449;
   border-color: #efd6d7;
   background: #fff5f5;
+}
+
+.compare-button {
+  position: absolute;
+  top: 9px;
+  right: 43px;
+  width: 30px;
+  height: 30px;
+  color: #76847e;
+  border-color: transparent;
+}
+
+.compare-button.is-active {
+  color: var(--green-dark);
+  border-color: #b3d1c8;
+  background: var(--green-soft);
+}
+
+.compare-button:disabled {
+  color: #bec8c3;
+  background: transparent;
+  cursor: not-allowed;
 }
 
 .result-title-row {
@@ -1043,6 +1164,149 @@ select:focus-visible {
   height: 32px;
 }
 
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgba(18, 32, 29, 0.48);
+}
+
+.compare-modal {
+  width: min(860px, 100%);
+  max-height: min(680px, 100%);
+  overflow: hidden;
+  border: 1px solid #cbd7d1;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(16, 35, 29, 0.24);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green-dark);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.modal-header h2 {
+  margin: 7px 0 3px;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 25px;
+}
+
+.modal-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.compare-table-wrap {
+  max-height: 470px;
+  overflow: auto;
+}
+
+.compare-table {
+  min-width: 610px;
+  padding: 0 22px;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 115px repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--soft-line);
+}
+
+.compare-row > div {
+  min-width: 0;
+  padding: 12px;
+  border-right: 1px solid var(--soft-line);
+}
+
+.compare-row > div:last-child {
+  border-right: 0;
+}
+
+.compare-row-head > div {
+  padding-top: 16px;
+  padding-bottom: 14px;
+}
+
+.compare-label-cell {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.compare-region-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.compare-region-head strong {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove-compare {
+  position: absolute;
+  top: 12px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove-compare:hover {
+  border-color: var(--line);
+  background: #f5f8f6;
+}
+
+.compare-value-cell {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 22px;
+  color: var(--muted);
+  background: #f7f9f7;
+  font-size: 10px;
+  line-height: 15px;
+}
+
 .maplibregl-ctrl-attrib {
   font-family: inherit;
   font-size: 9px !important;
@@ -1194,6 +1458,11 @@ select:focus-visible {
     padding: 13px 14px 14px;
   }
 
+  .filter-headline {
+    padding-bottom: 10px;
+    margin-bottom: 11px;
+  }
+
   .filter-panel.is-collapsed {
     display: none;
   }
@@ -1240,6 +1509,41 @@ select:focus-visible {
   .results-list {
     overflow: visible;
     padding: 10px 9px 24px;
+  }
+
+  .compare-strip {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .compare-modal {
+    width: 100%;
+    max-height: 86vh;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .modal-header {
+    padding: 16px 14px 13px;
+  }
+
+  .modal-header h2 {
+    font-size: 17px;
+  }
+
+  .compare-table {
+    padding: 0 14px;
+  }
+
+  .modal-footer {
+    padding: 10px 14px;
   }
 
   .selected-summary {

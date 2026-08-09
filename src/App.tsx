@@ -16,8 +16,11 @@ import {
   LayoutDashboard,
   MapPin,
   Navigation,
+  RotateCcw,
+  Scale,
   SlidersHorizontal,
   TrainFront,
+  X,
 } from 'lucide-react';
 import artifactJson from './data/shenzhen-derived-regions.json';
 import { destinations } from './data/destinations';
@@ -88,14 +91,20 @@ function ResultCard({
   region,
   selected,
   favorite,
+  compared,
+  compareDisabled,
   onSelect,
   onFavorite,
+  onCompare,
 }: {
   region: ExploredRegion;
   selected: boolean;
   favorite: boolean;
+  compared: boolean;
+  compareDisabled: boolean;
   onSelect: () => void;
   onFavorite: () => void;
+  onCompare: () => void;
 }) {
   return (
     <article className={`result-card${selected ? ' is-selected' : ''}`}>
@@ -144,7 +153,78 @@ function ResultCard({
       >
         <Heart size={18} fill={favorite ? 'currentColor' : 'none'} />
       </button>
+      <button
+        type="button"
+        className={`icon-button compare-button${compared ? ' is-active' : ''}`}
+        onClick={onCompare}
+        disabled={compareDisabled}
+        aria-label={compared ? `移出对比${region.name}` : `加入对比${region.name}`}
+        title={compared ? '移出对比' : compareDisabled ? '最多对比 3 个区域' : '加入对比'}
+      >
+        <Scale size={16} />
+      </button>
     </article>
+  );
+}
+
+function ComparisonDialog({
+  regions,
+  onClose,
+  onRemove,
+}: {
+  regions: ExploredRegion[];
+  onClose: () => void;
+  onRemove: (id: string) => void;
+}) {
+  const rows: Array<{ label: string; value: (region: ExploredRegion) => string }> = [
+    { label: '住房类型', value: (region) => kindLabel(region.kind) },
+    { label: '行政区', value: (region) => region.district },
+    { label: '月租参考', value: (region) => `¥${formatCurrency(region.monthlyRent)} / 月` },
+    { label: '总通勤', value: (region) => `${region.commute.totalMinutes} 分钟` },
+    { label: '步行', value: (region) => `${region.commute.walkingMinutes} 分钟` },
+    { label: '公交 / 地铁', value: (region) => `${region.commute.transitMinutes} 分钟` },
+    { label: '换乘', value: (region) => `${region.commute.transfers} 次` },
+    { label: '区域样本', value: (region) => `${region.sampleCount} 个` },
+  ];
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+      <section className="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-title" onMouseDown={(event) => event.stopPropagation()}>
+        <div className="modal-header">
+          <div>
+            <span className="modal-eyebrow"><Scale size={14} />区域横向对比</span>
+            <h2 id="compare-title">把候选放到同一把尺子上</h2>
+            <p>所有指标均基于当前工作地点、户型和通勤约束。</p>
+          </div>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="关闭对比窗口" title="关闭">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="compare-table-wrap">
+          <div className="compare-table">
+            <div className="compare-row compare-row-head">
+              <div className="compare-label-cell">指标</div>
+              {regions.map((region) => (
+                <div className="compare-region-head" key={region.id}>
+                  <button type="button" className="remove-compare" onClick={() => onRemove(region.id)} aria-label={`移出对比${region.name}`} title="移出对比">
+                    <X size={13} />
+                  </button>
+                  <span className={`kind-label ${region.kind}`}>{kindLabel(region.kind)}</span>
+                  <strong>{region.name}</strong>
+                </div>
+              ))}
+            </div>
+            {rows.map((row) => (
+              <div className="compare-row" key={row.label}>
+                <div className="compare-label-cell">{row.label}</div>
+                {regions.map((region) => <div className="compare-value-cell" key={region.id}>{row.value(region)}</div>)}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="modal-footer"><Info size={14} />“参考”与“估算”标签保留原始口径，不能替代房源核验或门到门精算。</div>
+      </section>
+    </div>
   );
 }
 
@@ -158,6 +238,8 @@ export default function App() {
   const [workPointMode, setWorkPointMode] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [executiveView, setExecutiveView] = useState(true);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [comparisonOpen, setComparisonOpen] = useState(false);
 
   const explored = useMemo(
     () => exploreRegions(artifact.regions, destination, filters),
@@ -169,6 +251,9 @@ export default function App() {
     [eligible, favorites, savedOnly, sortMode],
   );
   const selectedRegion = eligible.find((region) => region.id === selectedId) ?? null;
+  const compareRegions = compareIds
+    .map((id) => explored.find((region) => region.id === id))
+    .filter((region): region is ExploredRegion => Boolean(region));
   const districtOptions = useMemo(
     () => [...new Set(artifact.regions.map((region) => region.district))].sort((left, right) => left.localeCompare(right, 'zh-CN')),
     [],
@@ -191,8 +276,20 @@ export default function App() {
     if (selectedId && !eligible.some((region) => region.id === selectedId)) setSelectedId(null);
   }, [eligible, selectedId]);
 
+  useEffect(() => {
+    setCompareIds((current) => current.filter((id) => explored.some((region) => region.id === id)));
+  }, [explored]);
+
   function updateFilter<K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) {
     setFilters((current) => ({ ...current, [key]: value }));
+  }
+
+  function resetFilters() {
+    setFilters(initialFilters);
+    setSelectedId(null);
+    setSavedOnly(false);
+    setSortMode('recommended');
+    setCompareIds([]);
   }
 
   function toggleKind(kind: RegionKind) {
@@ -212,6 +309,14 @@ export default function App() {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
+    });
+  }
+
+  function toggleCompare(id: string) {
+    setCompareIds((current) => {
+      if (current.includes(id)) return current.filter((item) => item !== id);
+      if (current.length >= 3) return current;
+      return [...current, id];
     });
   }
 
@@ -302,6 +407,15 @@ export default function App() {
           </button>
 
           <section className={`filter-panel${filtersOpen ? '' : ' is-collapsed'}`} aria-label="居住区域筛选条件">
+            <div className="filter-headline">
+              <div>
+                <span>方案约束</span>
+                <small>按预算与通勤条件筛选居住区域</small>
+              </div>
+              <button type="button" className="reset-button" onClick={resetFilters} title="恢复默认筛选条件">
+                <RotateCcw size={13} />重置
+              </button>
+            </div>
             <div className="work-section">
               <div className="section-heading">
                 <span><BriefcaseBusiness size={17} />工作地点</span>
@@ -507,6 +621,15 @@ export default function App() {
                 收藏 {favorites.size}
               </button>
             </div>
+            {compareRegions.length > 0 && (
+              <div className="compare-strip">
+                <div><Scale size={14} /><span>对比清单 <strong>{compareRegions.length}/3</strong></span></div>
+                <div className="compare-strip-actions">
+                  <button type="button" onClick={() => setComparisonOpen(true)}>打开对比</button>
+                  <button type="button" className="strip-clear" onClick={() => setCompareIds([])}>清空</button>
+                </div>
+              </div>
+            )}
             <div className="sort-tabs" role="tablist" aria-label="区域排序">
               {sortLabels.map((item) => (
                 <button
@@ -529,8 +652,11 @@ export default function App() {
                   region={region}
                   selected={selectedId === region.id}
                   favorite={favorites.has(region.id)}
+                  compared={compareIds.includes(region.id)}
+                  compareDisabled={compareIds.length >= 3 && !compareIds.includes(region.id)}
                   onSelect={() => setSelectedId(region.id)}
                   onFavorite={() => toggleFavorite(region.id)}
+                  onCompare={() => toggleCompare(region.id)}
                 />
               ))}
               {results.length === 0 && (
@@ -593,6 +719,13 @@ export default function App() {
           </div>
         </section>
       </div>
+      {comparisonOpen && (
+        <ComparisonDialog
+          regions={compareRegions}
+          onClose={() => setComparisonOpen(false)}
+          onRemove={(id) => toggleCompare(id)}
+        />
+      )}
     </main>
   );
 }

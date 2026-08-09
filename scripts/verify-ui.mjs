@@ -93,6 +93,15 @@ try {
   await desktop.page.getByRole('button', { name: '导出' }).click();
   const download = await downloadPromise;
   assert(download.suggestedFilename().endsWith('.csv'), 'Decision summary export is not a CSV file.');
+  for (let index = 0; index < 3; index += 1) {
+    await desktop.page.locator('.compare-button').nth(index).click();
+  }
+  await desktop.page.locator('.compare-strip').waitFor({ state: 'visible' });
+  await desktop.page.getByRole('button', { name: '打开对比' }).click();
+  await desktop.page.locator('.compare-modal').waitFor({ state: 'visible' });
+  assert(await desktop.page.locator('.compare-row-head .compare-region-head').count() === 3, 'Comparison dialog did not show three regions.');
+  await desktop.page.screenshot({ path: path.join(outputDirectory, 'desktop-compare-1440x900.png') });
+  await desktop.page.getByRole('button', { name: '关闭对比窗口' }).click();
   await desktop.page.locator('.result-main').first().click();
   await desktop.page.locator('.selected-summary').waitFor({ state: 'visible' });
   await desktop.page.locator('.result-card.is-selected .favorite-button').click();
