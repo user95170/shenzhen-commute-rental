@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run --config vitest.config.ts",
+    "ux:loop": "npm run build && node scripts/ux-loop.mjs",
     "verify:ui": "node scripts/verify-ui.mjs"
   },
   "dependencies": {

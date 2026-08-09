@@ -33,6 +33,7 @@ npm run dev
 ```bash
 npm test
 npm run build
+npm run ux:loop
 ```
 
 当前通勤时间是用于验证交互的区域级原型估算，不代表实时公交或地铁路线；接入高德门到门路径规划后再用于具体房源核验。
@@ -52,6 +53,7 @@ npm run build
 - [深圳首发城市方案](research/03-shenzhen-launch-plan.md)
 - [政府演示产品简报](research/04-government-product-brief.md)
 - [界面基准与借鉴原则](research/05-interface-benchmark.md)
+- [用户模拟、反馈与改进循环](research/06-user-simulation-loop.md)
 
 `research/reference-projects/` 保存只读参考源码，不属于本项目代码，正式实现时不会直接复制其界面或业务结构。
 
