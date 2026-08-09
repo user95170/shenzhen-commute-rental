@@ -28,7 +28,7 @@ npm run ux:loop
 
 输出目录：`work/ux-loop/`
 
-- `latest-report.json`：结构化任务、审计和评分数据。
+- `latest-report.json`：结构化任务、环境准备耗时、角色操作耗时、地图状态、审计和评分数据。
 - `latest-report.md`：供人工评审的中文摘要。
 - `renter-desktop.png`、`analyst-desktop.png`、`renter-mobile.png`：角色完成任务后的界面证据。
 
@@ -39,5 +39,7 @@ npm run ux:loop
 3. 再修复触控目标、可访问名称和文本裁切等警告。
 4. 重新运行，比较完成率、得分、耗时和截图。
 5. 自动化检查稳定后，进入真实用户访谈和任务观察。
+
+公网导航采用三次有限重试。OpenFreeMap 主样式不可用时，界面自动切换到 OpenStreetMap 栅格底图；若连降级底图也不可用，报告会把任务标记为降级完成并单独记录环境警告。
 
 自动化角色只能提供一致的启发式反馈，不能替代真实租房者、政府工作人员或无障碍用户的研究。

@@ -97,18 +97,34 @@ async function openReadyPage(browser, viewport) {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
   page.on('pageerror', (error) => consoleErrors.push(error.message));
-  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  let navigationError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 45_000 });
+      navigationError = undefined;
+      break;
+    } catch (error) {
+      navigationError = error;
+      if (attempt < 3) await page.waitForTimeout(attempt * 1_500);
+    }
+  }
+  if (navigationError) throw navigationError;
   await page.locator('.maplibregl-canvas').waitFor({ state: 'visible', timeout: 20_000 });
-  await page.locator('.map-loading').waitFor({ state: 'hidden', timeout: 20_000 });
+  const mapStatus = await Promise.race([
+    page.locator('.map-loading').waitFor({ state: 'hidden', timeout: 30_000 }).then(() => 'ready'),
+    page.locator('.map-loading.map-error').waitFor({ state: 'visible', timeout: 30_000 }).then(() => 'degraded'),
+  ]);
   await page.waitForTimeout(900);
-  return { context, page, consoleErrors };
+  return { context, page, consoleErrors, mapStatus };
 }
 
 async function runScenario(browser, definition, execute) {
   const startedAt = performance.now();
+  let taskStartedAt;
   let actions = 0;
   let context;
   let page;
+  let mapStatus = 'unknown';
   let consoleErrors = [];
   const observations = [];
   const act = async (label, action) => {
@@ -119,7 +135,8 @@ async function runScenario(browser, definition, execute) {
   };
 
   try {
-    ({ context, page, consoleErrors } = await openReadyPage(browser, definition.viewport));
+    ({ context, page, consoleErrors, mapStatus } = await openReadyPage(browser, definition.viewport));
+    taskStartedAt = performance.now();
     const evidence = await execute({ page, act });
     const audit = await auditPage(page, definition.overlapPairs);
     const screenshot = path.join(outputDirectory, `${definition.id}.png`);
@@ -133,9 +150,12 @@ async function runScenario(browser, definition, execute) {
       task: definition.task,
       success: true,
       actions,
-      durationMs: Math.round(performance.now() - startedAt),
+      setupDurationMs: Math.round(taskStartedAt - startedAt),
+      durationMs: Math.round(performance.now() - taskStartedAt),
+      totalDurationMs: Math.round(performance.now() - startedAt),
       score,
       evidence,
+      environment: { mapStatus },
       audit,
       consoleErrors,
       observations,
@@ -149,9 +169,12 @@ async function runScenario(browser, definition, execute) {
       task: definition.task,
       success: false,
       actions,
-      durationMs: Math.round(performance.now() - startedAt),
+      setupDurationMs: taskStartedAt ? Math.round(taskStartedAt - startedAt) : Math.round(performance.now() - startedAt),
+      durationMs: taskStartedAt ? Math.round(performance.now() - taskStartedAt) : 0,
+      totalDurationMs: Math.round(performance.now() - startedAt),
       score: 0,
       error: error instanceof Error ? error.message : String(error),
+      environment: { mapStatus },
       consoleErrors,
       observations,
     });
@@ -184,6 +207,9 @@ function buildFeedback(results) {
     }
     if (result.audit.clippedText.length > 0) {
       feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.clippedText.length} 处文本发生非预期裁切。` });
+    }
+    if (result.environment?.mapStatus === 'degraded') {
+      feedback.push({ severity: 'warning', scenario: result.id, message: '外部底图不可用，任务在降级界面中完成。' });
     }
     if (result.durationMs > 12_000) {
       feedback.push({ severity: 'warning', scenario: result.id, message: `任务耗时 ${result.durationMs}ms，超过模拟基线。` });

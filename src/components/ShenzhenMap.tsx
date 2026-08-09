@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl';
+import maplibregl, { type GeoJSONSource, type Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Destination, ExploredRegion } from '../types';
 
@@ -13,6 +13,23 @@ interface ShenzhenMapProps {
 }
 
 const emptyCollection = { type: 'FeatureCollection' as const, features: [] };
+
+const fallbackStyle: StyleSpecification = {
+  version: 8,
+  sources: {
+    osm: {
+      type: 'raster',
+      tiles: [
+        'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      ],
+      tileSize: 256,
+      attribution: 'OpenStreetMap contributors',
+    },
+  },
+  layers: [{ id: 'osm-fallback', type: 'raster', source: 'osm' }],
+};
 
 function regionCollection(regions: ExploredRegion[], selectedId: string | null) {
   return {
@@ -96,10 +113,14 @@ export function ShenzhenMap({
       maxZoom: 17,
       attributionControl: false,
     });
+    let fallbackAttempted = false;
+    let fallbackFailureTimer: ReturnType<typeof setTimeout> | undefined;
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
     map.on('load', () => {
+      if (fallbackFailureTimer) clearTimeout(fallbackFailureTimer);
+      setStyleFailed(false);
       setStyleReady(true);
       const current = valuesRef.current;
       map.addSource('regions', {
@@ -194,13 +215,19 @@ export function ShenzhenMap({
       }
     });
     map.on('error', () => {
-      if (!map.isStyleLoaded()) setStyleFailed(true);
+      if (map.isStyleLoaded() || fallbackAttempted) return;
+      fallbackAttempted = true;
+      map.setStyle(fallbackStyle);
+      fallbackFailureTimer = setTimeout(() => {
+        if (!map.isStyleLoaded()) setStyleFailed(true);
+      }, 10_000);
     });
 
     const resizeObserver = new ResizeObserver(() => map.resize());
     resizeObserver.observe(containerRef.current);
 
     return () => {
+      if (fallbackFailureTimer) clearTimeout(fallbackFailureTimer);
       resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
