@@ -1496,30 +1496,47 @@ select:focus-visible {
 .degraded-point,
 .degraded-work-point {
   position: absolute;
-  width: 15px;
-  height: 15px;
+  width: 32px;
+  height: 32px;
   display: block;
   padding: 0;
-  border: 2px solid #fff;
+  border: 0;
   border-radius: 50%;
-  box-shadow: 0 1px 4px rgba(24, 45, 39, 0.28);
   transform: translate(-50%, -50%);
 }
 
 .degraded-point {
   pointer-events: auto;
   cursor: pointer;
+  background: transparent;
 }
 
-.degraded-point.community {
+.degraded-point::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(24, 45, 39, 0.28);
+  transform: translate(-50%, -50%);
+}
+
+.degraded-point.community::before {
   background: var(--green);
 }
 
-.degraded-point.village {
+.degraded-point.village::before {
   background: var(--orange);
 }
 
 .degraded-point.is-selected {
+  box-shadow: 0 0 0 2px rgba(8, 119, 102, 0.18);
+}
+
+.degraded-point.is-selected::before {
   width: 23px;
   height: 23px;
   border-width: 3px;

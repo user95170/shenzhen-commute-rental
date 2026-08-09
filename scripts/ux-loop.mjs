@@ -7,6 +7,7 @@ import { preview } from 'vite';
 const outputDirectory = path.resolve('work', 'ux-loop');
 const localChromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const externalUrl = process.env.PROTOTYPE_URL;
+const offlineMap = process.env.UX_LOOP_OFFLINE_MAP === 'true';
 const previewPort = Number(process.env.UX_LOOP_PORT ?? 4181);
 const baseUrl = externalUrl ?? `http://127.0.0.1:${previewPort}`;
 
@@ -92,6 +93,9 @@ async function auditPage(page, overlapPairs = []) {
 async function openReadyPage(browser, viewport) {
   const context = await browser.newContext({ viewport, acceptDownloads: true });
   const page = await context.newPage();
+  if (offlineMap) {
+    await page.route(/tiles\.openfreemap\.org|tile\.openstreetmap\.org/, (route) => route.abort());
+  }
   const consoleErrors = [];
   page.on('console', (message) => {
     if (message.type() === 'error') {
@@ -214,7 +218,7 @@ function buildFeedback(results) {
       feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.clippedText.length} ???????????` });
     }
     if (result.environment?.mapStatus === 'degraded') {
-      feedback.push({ severity: 'warning', scenario: result.id, message: '???????????????????' });
+      feedback.push({ severity: offlineMap ? 'info' : 'warning', scenario: result.id, message: offlineMap ? 'CI ?????????????????????????' : '???????????????????' });
     }
     if (result.durationMs > 12_000) {
       feedback.push({ severity: 'warning', scenario: result.id, message: `???? ${result.durationMs}ms????????` });

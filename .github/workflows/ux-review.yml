@@ -29,6 +29,8 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run user simulation loop
+        env:
+          UX_LOOP_OFFLINE_MAP: true
         run: npm run ux:loop
 
       - name: Upload UX evidence
