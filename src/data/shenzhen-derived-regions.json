@@ -1,0 +1,936 @@
+{
+  "meta": {
+    "city": "深圳",
+    "referenceYear": 2022,
+    "generatedAt": "2026-08-08T15:48:24.799Z",
+    "coordinateSystem": "WGS84 (derived from SRID 4547 polygons whose eastings omit the 38M zone prefix)",
+    "derivation": "Official preview rows aggregated by district, street and housing type",
+    "sourceAttribution": "深圳市政府数据开放平台",
+    "sources": [
+      {
+        "id": "29200/01903546",
+        "title": "深圳市住房和建设局-小区租赁参考价格",
+        "page": "https://opendata.sz.gov.cn/data/dataSet/toDataDetails/29200_01903546"
+      },
+      {
+        "id": "29200/01903545",
+        "title": "深圳市住房和建设局-城中村租赁参考价格",
+        "page": "https://opendata.sz.gov.cn/data/dataSet/toDataDetails/29200_01903545"
+      }
+    ]
+  },
+  "regions": [
+    {
+      "id": "75d8cefbe676",
+      "name": "福海街道 · 小区样本",
+      "district": "宝安区",
+      "street": "福海街道",
+      "kind": "community",
+      "lng": 113.816833,
+      "lat": 22.696673,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 31,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "3b63b572d96a",
+      "name": "福永街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "福永街道",
+      "kind": "village",
+      "lng": 113.804392,
+      "lat": 22.665901,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 695,
+        "oneBedroom": 1067,
+        "twoBedroom": 1646
+      }
+    },
+    {
+      "id": "17d3dbf63360",
+      "name": "航城街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "航城街道",
+      "kind": "village",
+      "lng": 113.840775,
+      "lat": 22.632476,
+      "sampleCount": 4,
+      "rent": {
+        "unit": null,
+        "studio": 774.5,
+        "oneBedroom": 1189,
+        "twoBedroom": 1835
+      }
+    },
+    {
+      "id": "75dd91bb374a",
+      "name": "沙井街道 · 小区样本",
+      "district": "宝安区",
+      "street": "沙井街道",
+      "kind": "community",
+      "lng": 113.803577,
+      "lat": 22.726471,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 46,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "5b370ba810b2",
+      "name": "沙井街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "沙井街道",
+      "kind": "village",
+      "lng": 113.773012,
+      "lat": 22.738485,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 505,
+        "oneBedroom": 776,
+        "twoBedroom": 1196
+      }
+    },
+    {
+      "id": "2b978650aa5f",
+      "name": "石岩街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "石岩街道",
+      "kind": "village",
+      "lng": 113.929914,
+      "lat": 22.676922,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 515,
+        "oneBedroom": 790,
+        "twoBedroom": 1219
+      }
+    },
+    {
+      "id": "e3dc4f247b7c",
+      "name": "松岗街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "松岗街道",
+      "kind": "village",
+      "lng": 113.835785,
+      "lat": 22.772206,
+      "sampleCount": 4,
+      "rent": {
+        "unit": null,
+        "studio": 462,
+        "oneBedroom": 709,
+        "twoBedroom": 1094
+      }
+    },
+    {
+      "id": "152fe5e3a701",
+      "name": "西乡街道 · 小区样本",
+      "district": "宝安区",
+      "street": "西乡街道",
+      "kind": "community",
+      "lng": 113.853693,
+      "lat": 22.57431,
+      "sampleCount": 4,
+      "rent": {
+        "unit": 75.5,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "cebec2627923",
+      "name": "西乡街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "西乡街道",
+      "kind": "village",
+      "lng": 113.879953,
+      "lat": 22.578786,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 1299,
+        "oneBedroom": 1994,
+        "twoBedroom": 3077
+      }
+    },
+    {
+      "id": "4365ad7c1ca6",
+      "name": "新安街道 · 小区样本",
+      "district": "宝安区",
+      "street": "新安街道",
+      "kind": "community",
+      "lng": 113.889711,
+      "lat": 22.57566,
+      "sampleCount": 3,
+      "rent": {
+        "unit": 53,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "e00e9ce8f1d4",
+      "name": "新桥街道 · 城中村样本",
+      "district": "宝安区",
+      "street": "新桥街道",
+      "kind": "village",
+      "lng": 113.829891,
+      "lat": 22.732439,
+      "sampleCount": 2,
+      "rent": {
+        "unit": null,
+        "studio": 528,
+        "oneBedroom": 811,
+        "twoBedroom": 1250.5
+      }
+    },
+    {
+      "id": "f2afffc15c17",
+      "name": "葵涌街道 · 城中村样本",
+      "district": "大鹏新区",
+      "street": "葵涌街道",
+      "kind": "village",
+      "lng": 114.404867,
+      "lat": 22.629088,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 386,
+        "oneBedroom": 593,
+        "twoBedroom": 915
+      }
+    },
+    {
+      "id": "565b6323c7f4",
+      "name": "福保街道 · 小区样本",
+      "district": "福田区",
+      "street": "福保街道",
+      "kind": "community",
+      "lng": 114.048194,
+      "lat": 22.528932,
+      "sampleCount": 2,
+      "rent": {
+        "unit": 100.5,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "3ade05b21171",
+      "name": "福田街道 · 小区样本",
+      "district": "福田区",
+      "street": "福田街道",
+      "kind": "community",
+      "lng": 114.059584,
+      "lat": 22.529051,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 75,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "3efb5e2a953b",
+      "name": "华富街道 · 小区样本",
+      "district": "福田区",
+      "street": "华富街道",
+      "kind": "community",
+      "lng": 114.064688,
+      "lat": 22.55005,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 100,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "8cfb720a37c1",
+      "name": "华强北街道 · 小区样本",
+      "district": "福田区",
+      "street": "华强北街道",
+      "kind": "community",
+      "lng": 114.097507,
+      "lat": 22.544784,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 77,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "ffed047a681c",
+      "name": "莲花街道 · 小区样本",
+      "district": "福田区",
+      "street": "莲花街道",
+      "kind": "community",
+      "lng": 114.04039,
+      "lat": 22.551885,
+      "sampleCount": 6,
+      "rent": {
+        "unit": 96.5,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "a82b02f52c4d",
+      "name": "梅林街道 · 小区样本",
+      "district": "福田区",
+      "street": "梅林街道",
+      "kind": "community",
+      "lng": 114.054928,
+      "lat": 22.56606,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 94,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "11cf6acddff1",
+      "name": "南园街道 · 小区样本",
+      "district": "福田区",
+      "street": "南园街道",
+      "kind": "community",
+      "lng": 114.084463,
+      "lat": 22.541015,
+      "sampleCount": 2,
+      "rent": {
+        "unit": 107.5,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "0f08909d8490",
+      "name": "沙头街道 · 小区样本",
+      "district": "福田区",
+      "street": "沙头街道",
+      "kind": "community",
+      "lng": 114.028638,
+      "lat": 22.52947,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 92,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "f8e08a66f6ee",
+      "name": "香蜜湖街道 · 小区样本",
+      "district": "福田区",
+      "street": "香蜜湖街道",
+      "kind": "community",
+      "lng": 114.001833,
+      "lat": 22.537994,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 102,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "d7656b3a4193",
+      "name": "园岭街道 · 小区样本",
+      "district": "福田区",
+      "street": "园岭街道",
+      "kind": "community",
+      "lng": 114.09476,
+      "lat": 22.552148,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 101,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "266fde166499",
+      "name": "坂田街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "坂田街道",
+      "kind": "village",
+      "lng": 114.05746,
+      "lat": 22.622228,
+      "sampleCount": 2,
+      "rent": {
+        "unit": null,
+        "studio": 1052,
+        "oneBedroom": 1615.5,
+        "twoBedroom": 2492.5
+      }
+    },
+    {
+      "id": "de1b7cd6d01c",
+      "name": "布吉街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "布吉街道",
+      "kind": "village",
+      "lng": 114.10952,
+      "lat": 22.612735,
+      "sampleCount": 3,
+      "rent": {
+        "unit": null,
+        "studio": 703,
+        "oneBedroom": 1079,
+        "twoBedroom": 1664
+      }
+    },
+    {
+      "id": "1586e9cf00e0",
+      "name": "横岗街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "横岗街道",
+      "kind": "village",
+      "lng": 114.17065,
+      "lat": 22.637657,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 791,
+        "oneBedroom": 1215,
+        "twoBedroom": 1874
+      }
+    },
+    {
+      "id": "bff342279460",
+      "name": "吉华街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "吉华街道",
+      "kind": "village",
+      "lng": 114.096823,
+      "lat": 22.612724,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 730,
+        "oneBedroom": 1121,
+        "twoBedroom": 1729
+      }
+    },
+    {
+      "id": "6ca077864a3d",
+      "name": "龙城街道 · 小区样本",
+      "district": "龙岗区",
+      "street": "龙城街道",
+      "kind": "community",
+      "lng": 114.240073,
+      "lat": 22.730519,
+      "sampleCount": 3,
+      "rent": {
+        "unit": 36,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "f61a73c97a1b",
+      "name": "龙城街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "龙城街道",
+      "kind": "village",
+      "lng": 114.23914,
+      "lat": 22.69033,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 550,
+        "oneBedroom": 845,
+        "twoBedroom": 1303
+      }
+    },
+    {
+      "id": "ad5eab177328",
+      "name": "龙岗街道 · 小区样本",
+      "district": "龙岗区",
+      "street": "龙岗街道",
+      "kind": "community",
+      "lng": 114.265933,
+      "lat": 22.72197,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 39,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "0d0a78179163",
+      "name": "平湖街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "平湖街道",
+      "kind": "village",
+      "lng": 114.125113,
+      "lat": 22.698287,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 574,
+        "oneBedroom": 881,
+        "twoBedroom": 1360
+      }
+    },
+    {
+      "id": "3757a7769077",
+      "name": "园山街道 · 城中村样本",
+      "district": "龙岗区",
+      "street": "园山街道",
+      "kind": "village",
+      "lng": 114.224056,
+      "lat": 22.64497,
+      "sampleCount": 5,
+      "rent": {
+        "unit": null,
+        "studio": 469,
+        "oneBedroom": 721,
+        "twoBedroom": 1112
+      }
+    },
+    {
+      "id": "26cb0b961c27",
+      "name": "大浪街道 · 小区样本",
+      "district": "龙华区",
+      "street": "大浪街道",
+      "kind": "community",
+      "lng": 113.983792,
+      "lat": 22.691961,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 38,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "bcb4a0d39719",
+      "name": "大浪街道 · 城中村样本",
+      "district": "龙华区",
+      "street": "大浪街道",
+      "kind": "village",
+      "lng": 113.990732,
+      "lat": 22.666616,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 663,
+        "oneBedroom": 1018,
+        "twoBedroom": 1571
+      }
+    },
+    {
+      "id": "a6b7df4abfcc",
+      "name": "福城街道 · 城中村样本",
+      "district": "龙华区",
+      "street": "福城街道",
+      "kind": "village",
+      "lng": 114.01457,
+      "lat": 22.729969,
+      "sampleCount": 2,
+      "rent": {
+        "unit": null,
+        "studio": 474,
+        "oneBedroom": 727.5,
+        "twoBedroom": 1122.5
+      }
+    },
+    {
+      "id": "e3b6117d52ac",
+      "name": "观澜街道 · 城中村样本",
+      "district": "龙华区",
+      "street": "观澜街道",
+      "kind": "village",
+      "lng": 114.056258,
+      "lat": 22.733259,
+      "sampleCount": 3,
+      "rent": {
+        "unit": null,
+        "studio": 424,
+        "oneBedroom": 652,
+        "twoBedroom": 1005
+      }
+    },
+    {
+      "id": "59adb4b3fed8",
+      "name": "民治街道 · 小区样本",
+      "district": "龙华区",
+      "street": "民治街道",
+      "kind": "community",
+      "lng": 114.024812,
+      "lat": 22.643764,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 60,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "f4ecf3d4a7f3",
+      "name": "民治街道 · 城中村样本",
+      "district": "龙华区",
+      "street": "民治街道",
+      "kind": "village",
+      "lng": 114.03273,
+      "lat": 22.622704,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 1023,
+        "oneBedroom": 1571,
+        "twoBedroom": 2423
+      }
+    },
+    {
+      "id": "5818d95c8f35",
+      "name": "东湖街道 · 城中村样本",
+      "district": "罗湖区",
+      "street": "东湖街道",
+      "kind": "village",
+      "lng": 114.172749,
+      "lat": 22.602687,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 933,
+        "oneBedroom": 1433,
+        "twoBedroom": 2211
+      }
+    },
+    {
+      "id": "b4f6aba61a35",
+      "name": "东门街道 · 小区样本",
+      "district": "罗湖区",
+      "street": "东门街道",
+      "kind": "community",
+      "lng": 114.118889,
+      "lat": 22.553213,
+      "sampleCount": 3,
+      "rent": {
+        "unit": 70,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "603d7d134ef7",
+      "name": "东晓街道 · 小区样本",
+      "district": "罗湖区",
+      "street": "东晓街道",
+      "kind": "community",
+      "lng": 114.12496,
+      "lat": 22.583761,
+      "sampleCount": 2,
+      "rent": {
+        "unit": 73,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "69e6de548979",
+      "name": "莲塘街道 · 小区样本",
+      "district": "罗湖区",
+      "street": "莲塘街道",
+      "kind": "community",
+      "lng": 114.164362,
+      "lat": 22.567454,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 63,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "9249d08dba6a",
+      "name": "莲塘街道 · 城中村样本",
+      "district": "罗湖区",
+      "street": "莲塘街道",
+      "kind": "village",
+      "lng": 114.163642,
+      "lat": 22.56918,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 1202,
+        "oneBedroom": 1846,
+        "twoBedroom": 2848
+      }
+    },
+    {
+      "id": "f5e6cfa831a0",
+      "name": "南湖街道 · 小区样本",
+      "district": "罗湖区",
+      "street": "南湖街道",
+      "kind": "community",
+      "lng": 114.114446,
+      "lat": 22.537884,
+      "sampleCount": 4,
+      "rent": {
+        "unit": 104.5,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "fcb14e2a621a",
+      "name": "清水河街道 · 城中村样本",
+      "district": "罗湖区",
+      "street": "清水河街道",
+      "kind": "village",
+      "lng": 114.107221,
+      "lat": 22.590013,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 1194,
+        "oneBedroom": 1833,
+        "twoBedroom": 2829
+      }
+    },
+    {
+      "id": "49b5eb0ac553",
+      "name": "南山街道 · 城中村样本",
+      "district": "南山区",
+      "street": "南山街道",
+      "kind": "village",
+      "lng": 113.916613,
+      "lat": 22.526098,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 1522,
+        "oneBedroom": 2337,
+        "twoBedroom": 3605
+      }
+    },
+    {
+      "id": "e09cde3a405a",
+      "name": "蛇口街道 · 小区样本",
+      "district": "南山区",
+      "street": "蛇口街道",
+      "kind": "community",
+      "lng": 113.922414,
+      "lat": 22.494699,
+      "sampleCount": 2,
+      "rent": {
+        "unit": 79,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "6e939bb1dce4",
+      "name": "西丽街道 · 城中村样本",
+      "district": "南山区",
+      "street": "西丽街道",
+      "kind": "village",
+      "lng": 113.935742,
+      "lat": 22.626502,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 1052,
+        "oneBedroom": 1614,
+        "twoBedroom": 2491
+      }
+    },
+    {
+      "id": "d52ceb5ff182",
+      "name": "招商街道 · 小区样本",
+      "district": "南山区",
+      "street": "招商街道",
+      "kind": "community",
+      "lng": 113.90868,
+      "lat": 22.483657,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 95,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "c1498e35d83d",
+      "name": "碧岭街道 · 城中村样本",
+      "district": "坪山区",
+      "street": "碧岭街道",
+      "kind": "village",
+      "lng": 114.306811,
+      "lat": 22.67274,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 335,
+        "oneBedroom": 514,
+        "twoBedroom": 792
+      }
+    },
+    {
+      "id": "6d82f9f4a0a6",
+      "name": "龙田街道 · 城中村样本",
+      "district": "坪山区",
+      "street": "龙田街道",
+      "kind": "village",
+      "lng": 114.380113,
+      "lat": 22.723629,
+      "sampleCount": 2,
+      "rent": {
+        "unit": null,
+        "studio": 349,
+        "oneBedroom": 535.5,
+        "twoBedroom": 826.5
+      }
+    },
+    {
+      "id": "da0d0d845fe9",
+      "name": "马峦街道 · 城中村样本",
+      "district": "坪山区",
+      "street": "马峦街道",
+      "kind": "village",
+      "lng": 114.356859,
+      "lat": 22.692839,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 356,
+        "oneBedroom": 547,
+        "twoBedroom": 844
+      }
+    },
+    {
+      "id": "56363a116c70",
+      "name": "坪山街道 · 城中村样本",
+      "district": "坪山区",
+      "street": "坪山街道",
+      "kind": "village",
+      "lng": 114.343998,
+      "lat": 22.69354,
+      "sampleCount": 3,
+      "rent": {
+        "unit": null,
+        "studio": 427,
+        "oneBedroom": 655,
+        "twoBedroom": 1011
+      }
+    },
+    {
+      "id": "ed7f0ccd927b",
+      "name": "海山街道 · 小区样本",
+      "district": "盐田区",
+      "street": "海山街道",
+      "kind": "community",
+      "lng": 114.232775,
+      "lat": 22.56182,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 48,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "5475c82d7fc5",
+      "name": "梅沙街道 · 城中村样本",
+      "district": "盐田区",
+      "street": "梅沙街道",
+      "kind": "village",
+      "lng": 114.300631,
+      "lat": 22.597451,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 846,
+        "oneBedroom": 1299,
+        "twoBedroom": 2004
+      }
+    },
+    {
+      "id": "77d8a32714ab",
+      "name": "沙头角街道 · 小区样本",
+      "district": "盐田区",
+      "street": "沙头角街道",
+      "kind": "community",
+      "lng": 114.224223,
+      "lat": 22.551475,
+      "sampleCount": 3,
+      "rent": {
+        "unit": 52,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "ba5d2126b706",
+      "name": "盐田街道 · 小区样本",
+      "district": "盐田区",
+      "street": "盐田街道",
+      "kind": "community",
+      "lng": 114.245842,
+      "lat": 22.592915,
+      "sampleCount": 1,
+      "rent": {
+        "unit": 50,
+        "studio": null,
+        "oneBedroom": null,
+        "twoBedroom": null
+      }
+    },
+    {
+      "id": "fff8ee349020",
+      "name": "盐田街道 · 城中村样本",
+      "district": "盐田区",
+      "street": "盐田街道",
+      "kind": "village",
+      "lng": 114.270389,
+      "lat": 22.588849,
+      "sampleCount": 1,
+      "rent": {
+        "unit": null,
+        "studio": 996,
+        "oneBedroom": 1530,
+        "twoBedroom": 2360
+      }
+    }
+  ]
+}

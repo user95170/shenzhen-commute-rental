@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from 'react';
+import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import type { Destination, ExploredRegion } from '../types';
+
+interface ShenzhenMapProps {
+  regions: ExploredRegion[];
+  destination: Destination;
+  selectedId: string | null;
+  workPointMode: boolean;
+  onSelect: (id: string) => void;
+  onWorkPoint: (lng: number, lat: number) => void;
+}
+
+const emptyCollection = { type: 'FeatureCollection' as const, features: [] };
+
+function regionCollection(regions: ExploredRegion[], selectedId: string | null) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: regions.map((region) => ({
+      type: 'Feature' as const,
+      geometry: { type: 'Point' as const, coordinates: [region.lng, region.lat] },
+      properties: {
+        id: region.id,
+        kind: region.kind,
+        selected: region.id === selectedId,
+        rent: region.monthlyRent,
+        commute: region.commute.totalMinutes,
+      },
+    })),
+  };
+}
+
+function destinationCollection(destination: Destination) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: [
+      {
+        type: 'Feature' as const,
+        geometry: { type: 'Point' as const, coordinates: [destination.lng, destination.lat] },
+        properties: { id: destination.id },
+      },
+    ],
+  };
+}
+
+function lineCollection(region: ExploredRegion | undefined, destination: Destination) {
+  if (!region) return emptyCollection;
+  return {
+    type: 'FeatureCollection' as const,
+    features: [
+      {
+        type: 'Feature' as const,
+        geometry: {
+          type: 'LineString' as const,
+          coordinates: [
+            [region.lng, region.lat],
+            [destination.lng, destination.lat],
+          ],
+        },
+        properties: {},
+      },
+    ],
+  };
+}
+
+export function ShenzhenMap({
+  regions,
+  destination,
+  selectedId,
+  workPointMode,
+  onSelect,
+  onWorkPoint,
+}: ShenzhenMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MapLibreMap | null>(null);
+  const valuesRef = useRef({ regions, destination, selectedId });
+  const callbacksRef = useRef({ onSelect, onWorkPoint, workPointMode });
+  const previousSelectionRef = useRef<string | null>(null);
+  const previousDestinationRef = useRef(destination.id);
+  const [styleReady, setStyleReady] = useState(false);
+  const [styleFailed, setStyleFailed] = useState(false);
+
+  valuesRef.current = { regions, destination, selectedId };
+  callbacksRef.current = { onSelect, onWorkPoint, workPointMode };
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [114.06, 22.61],
+      zoom: 10.2,
+      minZoom: 8,
+      maxZoom: 17,
+      attributionControl: false,
+    });
+    mapRef.current = map;
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+    map.on('load', () => {
+      setStyleReady(true);
+      const current = valuesRef.current;
+      map.addSource('regions', {
+        type: 'geojson',
+        data: regionCollection(current.regions, current.selectedId),
+      });
+      map.addSource('destination', {
+        type: 'geojson',
+        data: destinationCollection(current.destination),
+      });
+      map.addSource('selection-line', {
+        type: 'geojson',
+        data: lineCollection(
+          current.regions.find((region) => region.id === current.selectedId),
+          current.destination,
+        ),
+      });
+
+      map.addLayer({
+        id: 'selection-line',
+        type: 'line',
+        source: 'selection-line',
+        paint: {
+          'line-color': '#273a37',
+          'line-width': 2,
+          'line-opacity': 0.62,
+          'line-dasharray': [2, 2],
+        },
+      });
+      map.addLayer({
+        id: 'regions-points',
+        type: 'circle',
+        source: 'regions',
+        paint: {
+          'circle-color': [
+            'match',
+            ['get', 'kind'],
+            'community',
+            '#147565',
+            'village',
+            '#d66a22',
+            '#67736f',
+          ],
+          'circle-radius': ['case', ['==', ['get', 'selected'], true], 10, 6.5],
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': ['case', ['==', ['get', 'selected'], true], 3, 1.5],
+          'circle-opacity': 0.94,
+        },
+      });
+      map.addLayer({
+        id: 'destination-halo',
+        type: 'circle',
+        source: 'destination',
+        paint: {
+          'circle-color': '#253936',
+          'circle-radius': 13,
+          'circle-opacity': 0.18,
+        },
+      });
+      map.addLayer({
+        id: 'destination-point',
+        type: 'circle',
+        source: 'destination',
+        paint: {
+          'circle-color': '#253936',
+          'circle-radius': 7,
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 3,
+        },
+      });
+
+      const bounds = new maplibregl.LngLatBounds();
+      current.regions.forEach((region) => bounds.extend([region.lng, region.lat]));
+      bounds.extend([current.destination.lng, current.destination.lat]);
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 54, maxZoom: 11.8, duration: 0 });
+    });
+
+    map.on('click', 'regions-points', (event) => {
+      if (callbacksRef.current.workPointMode) return;
+      const id = event.features?.[0]?.properties?.id;
+      if (typeof id === 'string') callbacksRef.current.onSelect(id);
+    });
+    map.on('mouseenter', 'regions-points', () => {
+      if (!callbacksRef.current.workPointMode) map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'regions-points', () => {
+      map.getCanvas().style.cursor = callbacksRef.current.workPointMode ? 'crosshair' : '';
+    });
+    map.on('click', (event) => {
+      if (callbacksRef.current.workPointMode) {
+        callbacksRef.current.onWorkPoint(event.lngLat.lng, event.lngLat.lat);
+      }
+    });
+    map.on('error', () => {
+      if (!map.isStyleLoaded()) setStyleFailed(true);
+    });
+
+    const resizeObserver = new ResizeObserver(() => map.resize());
+    resizeObserver.observe(containerRef.current);
+
+    return () => {
+      resizeObserver.disconnect();
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !styleReady) return;
+    (map.getSource('regions') as GeoJSONSource | undefined)?.setData(
+      regionCollection(regions, selectedId),
+    );
+    (map.getSource('destination') as GeoJSONSource | undefined)?.setData(
+      destinationCollection(destination),
+    );
+    const selected = regions.find((region) => region.id === selectedId);
+    (map.getSource('selection-line') as GeoJSONSource | undefined)?.setData(
+      lineCollection(selected, destination),
+    );
+
+    if (selectedId && selected && previousSelectionRef.current !== selectedId) {
+      map.easeTo({ center: [selected.lng, selected.lat], zoom: Math.max(map.getZoom(), 12.3), duration: 500 });
+    } else if (previousDestinationRef.current !== destination.id) {
+      const bounds = new maplibregl.LngLatBounds();
+      regions.forEach((region) => bounds.extend([region.lng, region.lat]));
+      bounds.extend([destination.lng, destination.lat]);
+      if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 62, maxZoom: 11.8, duration: 600 });
+    }
+    previousSelectionRef.current = selectedId;
+    previousDestinationRef.current = destination.id;
+  }, [destination, regions, selectedId, styleReady]);
+
+  useEffect(() => {
+    const canvas = mapRef.current?.getCanvas();
+    if (canvas) canvas.style.cursor = workPointMode ? 'crosshair' : '';
+  }, [workPointMode]);
+
+  return (
+    <div className={`map-surface${workPointMode ? ' is-picking' : ''}`}>
+      <div ref={containerRef} className="map-canvas" aria-label="深圳候选居住区域地图" />
+      {!styleReady && !styleFailed && <div className="map-loading">正在载入深圳地图…</div>}
+      {styleFailed && (
+        <div className="map-loading map-error">
+          底图暂未载入，区域数据和筛选仍可在左侧使用
+        </div>
+      )}
+      {workPointMode && <div className="pick-hint">在地图上点击新的工作地点</div>}
+      <div className="map-attribution">
+        区域数据：<a href="https://opendata.sz.gov.cn/" target="_blank" rel="noreferrer">深圳市政府数据开放平台</a>
+        <span> · </span>
+        底图：<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+      </div>
+    </div>
+  );
+}

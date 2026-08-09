@@ -1,0 +1,21 @@
+# Reference repositories are reviewed independently and keep their own Git history.
+research/reference-projects/
+
+# Local secrets and generated artifacts.
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+coverage/
+.cache/
+work/
+*.log
+*.tsbuildinfo
+
+# Editors and operating systems.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
