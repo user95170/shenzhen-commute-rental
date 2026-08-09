@@ -47,6 +47,7 @@ export interface SearchFilters {
   maxCommute: number;
   maxWalk: number;
   kinds: RegionKind[];
+  district: string;
   arrivalTime: string;
   accessMode: AccessMode;
 }

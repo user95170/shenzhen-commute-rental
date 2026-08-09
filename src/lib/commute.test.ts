@@ -35,6 +35,7 @@ const filters: SearchFilters = {
   maxCommute: 80,
   maxWalk: 30,
   kinds: ['community', 'village'],
+  district: 'all',
   arrivalTime: '09:00',
   accessMode: 'walk',
 };
@@ -63,5 +64,17 @@ describe('commute exploration', () => {
       budget: 3000,
     });
     expect(explored[0].isEligible).toBe(false);
+  });
+
+  it('can scope exploration to one administrative district', () => {
+    const explored = exploreRegions([village, community], destination, {
+      ...filters,
+      district: '福田区',
+    });
+    expect(explored).toHaveLength(2);
+    expect(exploreRegions([village, community], destination, {
+      ...filters,
+      district: '南山区',
+    })).toHaveLength(0);
   });
 });

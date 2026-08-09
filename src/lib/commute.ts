@@ -118,7 +118,11 @@ export function exploreRegions(
   filters: SearchFilters,
 ) {
   const explored: ExploredRegion[] = regions
-    .filter((region) => filters.kinds.includes(region.kind))
+    .filter(
+      (region) =>
+        filters.kinds.includes(region.kind) &&
+        (filters.district === 'all' || region.district === filters.district),
+    )
     .map((region) => {
       const monthlyRent = getMonthlyRent(region, filters.roomType);
       const commute = estimateCommute(region, destination, filters.arrivalTime, filters.accessMode);

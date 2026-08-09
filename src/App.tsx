@@ -7,10 +7,13 @@ import {
   Check,
   Clock3,
   Crosshair,
+  Download,
   Footprints,
   Heart,
   House,
   Info,
+  Landmark,
+  LayoutDashboard,
   MapPin,
   Navigation,
   SlidersHorizontal,
@@ -51,6 +54,7 @@ const initialFilters: SearchFilters = {
   maxCommute: 75,
   maxWalk: 22,
   kinds: ['community', 'village'],
+  district: 'all',
   arrivalTime: '09:00',
   accessMode: 'walk',
 };
@@ -65,6 +69,15 @@ function readFavorites() {
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('zh-CN').format(value);
+}
+
+function median(values: number[]) {
+  if (values.length === 0) return 0;
+  const ordered = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(ordered.length / 2);
+  return ordered.length % 2 === 0
+    ? Math.round((ordered[middle - 1] + ordered[middle]) / 2)
+    : ordered[middle];
 }
 
 function kindLabel(kind: RegionKind) {
@@ -144,6 +157,7 @@ export default function App() {
   const [savedOnly, setSavedOnly] = useState(false);
   const [workPointMode, setWorkPointMode] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(true);
+  const [executiveView, setExecutiveView] = useState(true);
 
   const explored = useMemo(
     () => exploreRegions(artifact.regions, destination, filters),
@@ -155,6 +169,19 @@ export default function App() {
     [eligible, favorites, savedOnly, sortMode],
   );
   const selectedRegion = eligible.find((region) => region.id === selectedId) ?? null;
+  const districtOptions = useMemo(
+    () => [...new Set(artifact.regions.map((region) => region.district))].sort((left, right) => left.localeCompare(right, 'zh-CN')),
+    [],
+  );
+  const analysisSummary = useMemo(() => {
+    const scoped = explored.length > 0 ? explored : artifact.regions;
+    return {
+      districts: new Set(scoped.map((region) => region.district)).size,
+      eligible: eligible.length,
+      medianRent: median(eligible.map((region) => region.monthlyRent)),
+      medianCommute: median(eligible.map((region) => region.commute.totalMinutes)),
+    };
+  }, [eligible, explored]);
 
   useEffect(() => {
     localStorage.setItem('commute-rental:favorites', JSON.stringify([...favorites]));
@@ -209,6 +236,31 @@ export default function App() {
     setWorkPointMode(false);
   }
 
+  function exportDecisionSummary() {
+    const columns = ['区域', '行政区', '住房类型', '月租参考（元）', '通勤估算（分钟）', '步行（分钟）', '公交地铁（分钟）', '换乘次数', '样本数'];
+    const rows = results.map((region) => [
+      region.name,
+      region.district,
+      kindLabel(region.kind),
+      region.monthlyRent,
+      region.commute.totalMinutes,
+      region.commute.walkingMinutes,
+      region.commute.transitMinutes,
+      region.commute.transfers,
+      region.sampleCount,
+    ]);
+    const csv = [columns, ...rows]
+      .map((row) => row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(','))
+      .join('\n');
+    const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `深圳职住研判-${destination.name}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   const customDestination = !destinations.some((item) => item.id === destination.id);
 
   return (
@@ -224,6 +276,16 @@ export default function App() {
         <div className="topbar-status">
           <span className="city-chip"><MapPin size={14} />深圳</span>
           <span className="data-chip">2022 官方租金参考</span>
+          <button
+            type="button"
+            className={`view-toggle${executiveView ? ' is-active' : ''}`}
+            onClick={() => setExecutiveView((view) => !view)}
+            aria-pressed={executiveView}
+            title="切换政府演示和个人探索视图"
+          >
+            {executiveView ? <Landmark size={14} /> : <LayoutDashboard size={14} />}
+            {executiveView ? '决策视图' : '用户视图'}
+          </button>
         </div>
       </header>
 
@@ -304,6 +366,18 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div className="filter-group district-group full-row">
+                <label htmlFor="district-select">行政区范围</label>
+                <select
+                  id="district-select"
+                  value={filters.district}
+                  onChange={(event) => updateFilter('district', event.target.value)}
+                >
+                  <option value="all">深圳全市（9 区样本）</option>
+                  {districtOptions.map((district) => <option key={district} value={district}>{district}</option>)}
+                </select>
               </div>
 
               <div className="filter-group full-row">
@@ -394,6 +468,31 @@ export default function App() {
           </section>
 
           <section className="results-panel" aria-label="推荐区域">
+            {executiveView && (
+              <div className="analysis-strip">
+                <div className="analysis-strip-heading">
+                  <div>
+                    <span><Landmark size={14} />职住平衡研判摘要</span>
+                    <strong>{destination.name} · {filters.arrivalTime} 到岗</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="export-button"
+                    onClick={exportDecisionSummary}
+                    title="下载当前研判结果"
+                  >
+                    <Download size={14} />导出
+                  </button>
+                </div>
+                <div className="analysis-metrics">
+                  <div><strong>{analysisSummary.districts}</strong><span>覆盖行政区</span></div>
+                  <div><strong>{analysisSummary.eligible}</strong><span>符合约束区域</span></div>
+                  <div><strong>{analysisSummary.medianRent ? `¥${formatCurrency(analysisSummary.medianRent)}` : '—'}</strong><span>租金中位 / 月</span></div>
+                  <div><strong>{analysisSummary.medianCommute ? `${analysisSummary.medianCommute} 分` : '—'}</strong><span>通勤中位</span></div>
+                </div>
+                <p className="analysis-source"><Info size={13} />基于 {artifact.meta.referenceYear} 年官方参考价与派生区域样本，通勤为原型估算。</p>
+              </div>
+            )}
             <div className="results-header">
               <div>
                 <h2>{savedOnly ? '已收藏区域' : '候选区域'}</h2>

@@ -84,7 +84,15 @@ try {
   const narrowedResults = await desktop.page.locator('.result-card').count();
   assert(narrowedResults <= initialResults, 'Commute filter did not narrow the result set.');
   await desktop.page.getByRole('button', { name: '75 分' }).click();
+  await desktop.page.locator('#district-select').selectOption({ label: '福田区' });
+  const districtResults = await desktop.page.locator('.result-card').count();
+  assert(districtResults <= initialResults, 'District filter did not scope the result set.');
+  await desktop.page.locator('#district-select').selectOption('all');
   await desktop.page.getByRole('button', { name: '骑行' }).click();
+  const downloadPromise = desktop.page.waitForEvent('download');
+  await desktop.page.getByRole('button', { name: '导出' }).click();
+  const download = await downloadPromise;
+  assert(download.suggestedFilename().endsWith('.csv'), 'Decision summary export is not a CSV file.');
   await desktop.page.locator('.result-main').first().click();
   await desktop.page.locator('.selected-summary').waitFor({ state: 'visible' });
   await desktop.page.locator('.result-card.is-selected .favorite-button').click();
