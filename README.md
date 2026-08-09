@@ -51,6 +51,7 @@ npm run build
 - [技术可行性与 MVP 建议](research/02-technical-feasibility.md)
 - [深圳首发城市方案](research/03-shenzhen-launch-plan.md)
 - [政府演示产品简报](research/04-government-product-brief.md)
+- [界面基准与借鉴原则](research/05-interface-benchmark.md)
 
 `research/reference-projects/` 保存只读参考源码，不属于本项目代码，正式实现时不会直接复制其界面或业务结构。
 

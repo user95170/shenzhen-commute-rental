@@ -17,6 +17,8 @@
   --orange: #c95e1a;
   --orange-soft: #fff0e5;
   --charcoal: #273a37;
+  --topbar: #172b26;
+  --topbar-muted: #a9c0b7;
 }
 
 * {
@@ -58,7 +60,8 @@ select:focus-visible {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-rows: 58px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  overflow: hidden;
   background: var(--canvas);
 }
 
@@ -69,9 +72,9 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   min-width: 0;
-  padding: 0 18px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.97);
+  padding: 0 20px;
+  border-bottom: 1px solid #2c4840;
+  background: var(--topbar);
 }
 
 .brand-block,
@@ -96,8 +99,8 @@ select:focus-visible {
   place-items: center;
   flex: 0 0 auto;
   border-radius: 7px;
-  color: #fff;
-  background: var(--charcoal);
+  color: var(--topbar);
+  background: #dcefe7;
 }
 
 .brand-block > div {
@@ -108,19 +111,20 @@ select:focus-visible {
 }
 
 .brand-block strong {
+  color: #f6fbf8;
   font-size: 17px;
   line-height: 1;
 }
 
 .brand-block div span {
-  color: var(--muted);
+  color: var(--topbar-muted);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .topbar-status {
   gap: 8px;
-  color: var(--muted);
+  color: var(--topbar-muted);
   font-size: 12px;
 }
 
@@ -128,9 +132,59 @@ select:focus-visible {
 .data-chip {
   min-height: 28px;
   padding: 0 9px;
-  border: 1px solid var(--line);
+  border: 1px solid #3c5a51;
   border-radius: 6px;
-  background: #f8faf8;
+  background: #203932;
+}
+
+.topbar-scenario {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--topbar-muted);
+}
+
+.topbar-scenario > div {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.topbar-scenario > div span {
+  color: #7fa496;
+  font-size: 10px;
+}
+
+.topbar-scenario strong {
+  overflow: hidden;
+  color: #f2faf6;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-scenario b {
+  color: #cae7da;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.topbar-scenario i {
+  width: 1px;
+  height: 16px;
+  background: #3c5a51;
+}
+
+.scenario-live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border: 2px solid #84d2b8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(132, 210, 184, 0.12);
 }
 
 .view-toggle {
@@ -139,7 +193,7 @@ select:focus-visible {
   align-items: center;
   gap: 5px;
   padding: 0 9px;
-  border: 1px solid #9abcb3;
+  border: 1px solid #84c7b1;
   border-radius: 6px;
   color: var(--green-dark);
   background: var(--green-soft);
@@ -149,14 +203,14 @@ select:focus-visible {
 }
 
 .view-toggle:not(.is-active) {
-  color: var(--muted);
-  border-color: var(--line);
-  background: #fff;
+  color: var(--topbar-muted);
+  border-color: #3c5a51;
+  background: #203932;
 }
 
 .city-chip {
   gap: 4px;
-  color: var(--ink);
+  color: #f2faf6;
   font-weight: 650;
 }
 
@@ -167,8 +221,8 @@ select:focus-visible {
 
 .sidebar {
   order: 1;
-  width: 430px;
-  min-width: 430px;
+  width: 448px;
+  min-width: 448px;
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -191,6 +245,35 @@ select:focus-visible {
   padding-bottom: 12px;
   margin-bottom: 13px;
   border-bottom: 1px solid var(--soft-line);
+}
+
+.filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.collapse-button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  background: #fff;
+  cursor: pointer;
+}
+
+.collapse-button:hover {
+  color: var(--ink);
+  border-color: #aab8b2;
+  background: #f6f8f6;
+}
+
+.filter-content.is-collapsed {
+  display: none;
 }
 
 .filter-headline span,
@@ -502,7 +585,12 @@ select:focus-visible {
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: #f7f8f6;
+}
+
+.results-panel.is-comparing .analysis-strip {
+  display: none;
 }
 
 .analysis-strip {
@@ -756,7 +844,7 @@ select:focus-visible {
 .result-main {
   width: 100%;
   display: block;
-  padding: 12px 42px 11px 12px;
+  padding: 12px 78px 11px 12px;
   border: 0;
   text-align: left;
   background: transparent;
@@ -1366,6 +1454,7 @@ select:focus-visible {
     min-height: 100vh;
     height: auto;
     display: block;
+    overflow: visible;
   }
 
   .topbar {
@@ -1373,6 +1462,11 @@ select:focus-visible {
     top: 0;
     height: 56px;
     padding: 0 12px;
+  }
+
+  .topbar-scenario,
+  .desktop-only {
+    display: none;
   }
 
   .brand-mark {
@@ -1472,6 +1566,11 @@ select:focus-visible {
   }
 
   .results-panel {
+    display: block;
+    overflow: visible;
+  }
+
+  .results-panel.is-comparing .analysis-strip {
     display: block;
   }
 

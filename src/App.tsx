@@ -5,6 +5,8 @@ import {
   Building2,
   BusFront,
   Check,
+  ChevronDown,
+  ChevronUp,
   Clock3,
   Crosshair,
   Download,
@@ -378,6 +380,15 @@ export default function App() {
             <span>深圳区域探索原型</span>
           </div>
         </div>
+        <div className="topbar-scenario">
+          <span className="scenario-live-dot" />
+          <div>
+            <span>当前研判</span>
+            <strong>{destination.name}</strong>
+          </div>
+          <i />
+          <b>{eligible.length} 个候选</b>
+        </div>
         <div className="topbar-status">
           <span className="city-chip"><MapPin size={14} />深圳</span>
           <span className="data-chip">2022 官方租金参考</span>
@@ -406,17 +417,29 @@ export default function App() {
             <span>{filtersOpen ? '收起' : '展开'}</span>
           </button>
 
-          <section className={`filter-panel${filtersOpen ? '' : ' is-collapsed'}`} aria-label="居住区域筛选条件">
+          <section className="filter-panel" aria-label="居住区域筛选条件">
             <div className="filter-headline">
               <div>
                 <span>方案约束</span>
-                <small>按预算与通勤条件筛选居住区域</small>
+                <small>深圳区域 · 方案 01</small>
               </div>
-              <button type="button" className="reset-button" onClick={resetFilters} title="恢复默认筛选条件">
-                <RotateCcw size={13} />重置
-              </button>
+              <div className="filter-actions">
+                <button type="button" className="reset-button" onClick={resetFilters} title="恢复默认筛选条件">
+                  <RotateCcw size={13} />重置
+                </button>
+                <button
+                  type="button"
+                  className="collapse-button desktop-only"
+                  onClick={() => setFiltersOpen((open) => !open)}
+                  aria-label={filtersOpen ? '收起方案约束' : '展开方案约束'}
+                  title={filtersOpen ? '收起方案约束' : '展开方案约束'}
+                >
+                  {filtersOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                </button>
+              </div>
             </div>
-            <div className="work-section">
+            <div className={`filter-content${filtersOpen ? '' : ' is-collapsed'}`}>
+              <div className="work-section">
               <div className="section-heading">
                 <span><BriefcaseBusiness size={17} />工作地点</span>
                 <label className="arrival-control">
@@ -444,9 +467,9 @@ export default function App() {
                 </button>
               </div>
               <p className="destination-address">{destination.address}</p>
-            </div>
+              </div>
 
-            <div className="filter-grid">
+              <div className="filter-grid">
               <div className="filter-group room-group">
                 <label>户型</label>
                 <div className="segmented" aria-label="户型">
@@ -578,10 +601,11 @@ export default function App() {
                   })}
                 </div>
               </div>
+              </div>
             </div>
           </section>
 
-          <section className="results-panel" aria-label="推荐区域">
+          <section className={`results-panel${compareRegions.length > 0 ? ' is-comparing' : ''}`} aria-label="推荐区域">
             {executiveView && (
               <div className="analysis-strip">
                 <div className="analysis-strip-heading">
