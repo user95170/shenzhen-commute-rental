@@ -305,9 +305,9 @@ export function ShenzhenMap({
       className={`map-surface${workPointMode ? ' is-picking' : ''}${styleFailed ? ' is-degraded' : ''}`}
       style={styleFailed ? { backgroundImage: `url(${fallbackMapImage})` } : undefined}
     >
-      <div ref={containerRef} className="map-canvas" aria-label="??????????" />
+      <div ref={containerRef} className="map-canvas" aria-label="深圳候选居住区域地图" />
       {styleFailed && (
-        <div className="degraded-markers" aria-label="??????">
+        <div className="degraded-markers" aria-label="离线区域标记">
           {regions.map((region) => (
             <button
               type="button"
@@ -315,24 +315,24 @@ export function ShenzhenMap({
               className={`degraded-point ${region.kind}${region.id === selectedId ? ' is-selected' : ''}`}
               style={degradedPosition(region.lng, region.lat)}
               onClick={() => onSelect(region.id)}
-              aria-label={`?????${region.name}`}
+              aria-label={`在地图查看${region.name}`}
               title={region.name}
             />
           ))}
-          <span className="degraded-work-point" style={degradedPosition(destination.lng, destination.lat)} aria-label="????" />
+          <span className="degraded-work-point" style={degradedPosition(destination.lng, destination.lat)} aria-label="工作地点" />
         </div>
       )}
-      {!styleReady && !styleFailed && <div className="map-loading">?????????</div>}
+      {!styleReady && !styleFailed && <div className="map-loading">正在载入深圳地图…</div>}
       {styleFailed && !selectedId && (
         <div className="map-degraded-note">
-          ?????????????????????
+          底图暂未载入，区域数据和筛选仍可在左侧使用
         </div>
       )}
-      {workPointMode && <div className="pick-hint">????????????</div>}
+      {workPointMode && <div className="pick-hint">在地图上点击新的工作地点</div>}
       <div className="map-attribution">
-        ?????<a href="https://opendata.sz.gov.cn/" target="_blank" rel="noreferrer">???????????</a>
-        <span> ? </span>
-        ???<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+        区域数据：<a href="https://opendata.sz.gov.cn/" target="_blank" rel="noreferrer">深圳市政府数据开放平台</a>
+        <span> · </span>
+        底图：<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
       </div>
     </div>
   );

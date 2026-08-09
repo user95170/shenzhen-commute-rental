@@ -79,31 +79,31 @@ try {
   const desktop = await openReadyPage(context, { width: 1440, height: 900 });
   const heading = await desktop.page.locator('.results-header h2').textContent();
   const initialResults = await desktop.page.locator('.result-card').count();
-  assert(heading === '????', 'Desktop result panel did not render.');
+  assert(heading === '候选区域', 'Desktop result panel did not render.');
   assert(initialResults > 0, 'Default filters returned no candidate regions.');
 
-  await desktop.page.getByRole('button', { name: '45 ?' }).click();
+  await desktop.page.getByRole('button', { name: '45 分' }).click();
   const narrowedResults = await desktop.page.locator('.result-card').count();
   assert(narrowedResults <= initialResults, 'Commute filter did not narrow the result set.');
-  await desktop.page.getByRole('button', { name: '75 ?' }).click();
-  await desktop.page.locator('#district-select').selectOption({ label: '???' });
+  await desktop.page.getByRole('button', { name: '75 分' }).click();
+  await desktop.page.locator('#district-select').selectOption({ label: '福田区' });
   const districtResults = await desktop.page.locator('.result-card').count();
   assert(districtResults <= initialResults, 'District filter did not scope the result set.');
   await desktop.page.locator('#district-select').selectOption('all');
-  await desktop.page.getByRole('button', { name: '??' }).click();
+  await desktop.page.getByRole('button', { name: '骑行' }).click();
   const downloadPromise = desktop.page.waitForEvent('download');
-  await desktop.page.getByRole('button', { name: '??' }).click();
+  await desktop.page.getByRole('button', { name: '导出' }).click();
   const download = await downloadPromise;
   assert(download.suggestedFilename().endsWith('.csv'), 'Decision summary export is not a CSV file.');
   for (let index = 0; index < 3; index += 1) {
     await desktop.page.locator('.compare-button').nth(index).click();
   }
   await desktop.page.locator('.compare-strip').waitFor({ state: 'visible' });
-  await desktop.page.getByRole('button', { name: '????' }).click();
+  await desktop.page.getByRole('button', { name: '打开对比' }).click();
   await desktop.page.locator('.compare-modal').waitFor({ state: 'visible' });
   assert(await desktop.page.locator('.compare-row-head .compare-region-head').count() === 3, 'Comparison dialog did not show three regions.');
   await desktop.page.screenshot({ path: path.join(outputDirectory, 'desktop-compare-1440x900.png') });
-  await desktop.page.getByRole('button', { name: '??????' }).click();
+  await desktop.page.getByRole('button', { name: '关闭对比窗口' }).click();
   await desktop.page.locator('.result-main').first().click();
   await desktop.page.locator('.selected-summary').waitFor({ state: 'visible' });
   await desktop.page.locator('.result-card.is-selected .favorite-button').click();
@@ -113,7 +113,7 @@ try {
   const mapBox = await desktop.page.locator('.map-canvas').boundingBox();
   assert(mapBox, 'Map has no desktop layout box.');
   await desktop.page.mouse.click(mapBox.x + mapBox.width * 0.58, mapBox.y + mapBox.height * 0.46);
-  await desktop.page.getByRole('option', { name: '????' }).waitFor({ state: 'attached' });
+  await desktop.page.getByRole('option', { name: '地图选点' }).waitFor({ state: 'attached' });
 
   const desktopPixels = await mapPixelStats(desktop.page);
   assert(desktopPixels.nonTransparent > 24, 'Desktop map canvas appears blank.');

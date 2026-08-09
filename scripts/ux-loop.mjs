@@ -196,77 +196,77 @@ function buildFeedback(results) {
   const feedback = [];
   for (const result of results) {
     if (!result.success) {
-      feedback.push({ severity: 'critical', scenario: result.id, message: `??????${result.error}` });
+      feedback.push({ severity: 'critical', scenario: result.id, message: `任务未完成：${result.error}` });
       continue;
     }
     if (result.consoleErrors.length > 0) {
-      feedback.push({ severity: 'critical', scenario: result.id, message: `?? ${result.consoleErrors.length} ???????` });
+      feedback.push({ severity: 'critical', scenario: result.id, message: `出现 ${result.consoleErrors.length} 个浏览器错误。` });
     }
     if (result.audit.horizontalOverflow) {
-      feedback.push({ severity: 'critical', scenario: result.id, message: '?????????' });
+      feedback.push({ severity: 'critical', scenario: result.id, message: '页面存在横向溢出。' });
     }
     if (result.audit.overlaps.length > 0) {
-      feedback.push({ severity: 'critical', scenario: result.id, message: `?????? ${result.audit.overlaps.length} ????` });
+      feedback.push({ severity: 'critical', scenario: result.id, message: `关键界面发生 ${result.audit.overlaps.length} 处遮挡。` });
     }
     if (result.audit.smallTargets.length > 0) {
-      feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.smallTargets.length} ??????? 28px ?????` });
+      feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.smallTargets.length} 个可见控件小于 28px 触控基线。` });
     }
     if (result.audit.unnamedControls.length > 0) {
-      feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.unnamedControls.length} ???????????` });
+      feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.unnamedControls.length} 个控件缺少可访问名称。` });
     }
     if (result.audit.clippedText.length > 0) {
-      feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.clippedText.length} ???????????` });
+      feedback.push({ severity: 'warning', scenario: result.id, message: `${result.audit.clippedText.length} 处文本发生非预期裁切。` });
     }
     if (result.environment?.mapStatus === 'degraded') {
-      feedback.push({ severity: offlineMap ? 'info' : 'warning', scenario: result.id, message: offlineMap ? 'CI ?????????????????????????' : '???????????????????' });
+      feedback.push({ severity: offlineMap ? 'info' : 'warning', scenario: result.id, message: offlineMap ? 'CI 使用本地深圳底图兜底，区域点位与任务流程仍可验证。' : '外部底图不可用，任务在降级界面中完成。' });
     }
     if (result.durationMs > 12_000) {
-      feedback.push({ severity: 'warning', scenario: result.id, message: `???? ${result.durationMs}ms????????` });
+      feedback.push({ severity: 'warning', scenario: result.id, message: `任务耗时 ${result.durationMs}ms，超过模拟基线。` });
     }
   }
   if (feedback.length === 0) {
-    feedback.push({ severity: 'pass', scenario: 'all', message: '???????????????????????????????' });
+    feedback.push({ severity: 'pass', scenario: 'all', message: '三个核心角色任务均通过，未发现关键遮挡、横向溢出或浏览器错误。' });
   }
   return feedback;
 }
 
 function markdownReport(report) {
   const scenarioRows = report.scenarios.map((scenario) =>
-    `| ${scenario.persona} | ${scenario.task} | ${scenario.success ? '??' : '??'} | ${scenario.actions} | ${scenario.durationMs}ms | ${scenario.score} |`,
+    `| ${scenario.persona} | ${scenario.task} | ${scenario.success ? '通过' : '失败'} | ${scenario.actions} | ${scenario.durationMs}ms | ${scenario.score} |`,
   );
-  const feedbackRows = report.feedback.map((item) => `- **${item.severity} / ${item.scenario}**?${item.message}`);
-  return `# ???????????
+  const feedbackRows = report.feedback.map((item) => `- **${item.severity} / ${item.scenario}**：${item.message}`);
+  return `# 用户模拟与改进循环报告
 
-?????${report.generatedAt}
+生成时间：${report.generatedAt}
 
-?????${report.baseUrl}
+目标地址：${report.baseUrl}
 
-> ????????????????????????????????????????????
+> 本报告是自动化角色任务和界面启发式检查，不等同于真实用户访谈、可用性实验或政府采购验收。
 
-## ????
+## 本轮结论
 
-- ??????${report.summary.completed}/${report.summary.total}
-- ??????${report.summary.averageScore}/100
-- ?????${report.summary.criticalIssues}
-- ?????${report.summary.warnings}
-- ?????${report.summary.verdict}
+- 任务完成率：${report.summary.completed}/${report.summary.total}
+- 平均体验分：${report.summary.averageScore}/100
+- 关键问题：${report.summary.criticalIssues}
+- 警告问题：${report.summary.warnings}
+- 循环结论：${report.summary.verdict}
 
-## ????
+## 角色任务
 
-| ???? | ???? | ?? | ??? | ?? | ????? |
+| 模拟角色 | 核心任务 | 结果 | 动作数 | 耗时 | 启发式得分 |
 | --- | --- | ---: | ---: | ---: | ---: |
 ${scenarioRows.join('\n')}
 
-## ????
+## 模拟反馈
 
 ${feedbackRows.join('\n')}
 
-## ????
+## 改进规则
 
-1. ????????????????????????
-2. ??????????????????????
-3. ??????????? \`npm run ux:loop\`?????????
-4. ??????????????????????????
+1. 先修复任务失败、浏览器错误、横向溢出和关键遮挡。
+2. 再处理触控目标、可访问名称和非预期文本裁切。
+3. 每次界面改动后重新运行 \`npm run ux:loop\`，对比报告和截图。
+4. 自动化结果稳定后，再安排真实租房用户和政务人员访谈。
 `;
 }
 
@@ -291,8 +291,8 @@ try {
       browser,
       {
         id: 'renter-desktop',
-        persona: '?????',
-        task: '????????????????????',
+        persona: '首次租房者',
+        task: '设置工作地与通勤约束，定位并收藏首选区域',
         viewport: { width: 1440, height: 900 },
         overlapPairs: [
           ['.topbar', '.workspace'],
@@ -301,14 +301,14 @@ try {
         ],
       },
       async ({ page, act }) => {
-        await act('???????', () => page.locator('.destination-row select').selectOption('futian-cbd'));
-        await act('??????', () => page.getByRole('button', { name: '??' }).click());
-        await act('?????60??', () => page.getByRole('button', { name: '60 ?' }).click());
+        await act('选择福田中心区', () => page.locator('.destination-row select').selectOption('futian-cbd'));
+        await act('切换骑行接驳', () => page.getByRole('button', { name: '骑行' }).click());
+        await act('限制通勤为60分钟', () => page.getByRole('button', { name: '60 分' }).click());
         const candidates = await page.locator('.result-card').count();
-        if (candidates === 0) throw new Error('????????????');
-        await act('??????', () => page.locator('.insight-primary-action').click());
+        if (candidates === 0) throw new Error('设置约束后没有候选区域。');
+        await act('定位首选区域', () => page.locator('.insight-primary-action').click());
         await page.locator('.selected-summary').waitFor({ state: 'visible' });
-        await act('??????', () => page.locator('.selected-summary .icon-button').click());
+        await act('收藏首选区域', () => page.locator('.selected-summary .icon-button').click());
         return {
           candidates,
           selectedRegion: await page.locator('.selected-summary-heading strong').textContent(),
@@ -321,8 +321,8 @@ try {
       browser,
       {
         id: 'analyst-desktop',
-        persona: '??????',
-        task: '????????????????????',
+        persona: '政府研判人员',
+        task: '选择三个候选区域，对比指标并导出方案摘要',
         viewport: { width: 1440, height: 900 },
         overlapPairs: [
           ['.modal-header', '.compare-table'],
@@ -332,17 +332,17 @@ try {
       async ({ page, act }) => {
         const [download] = await Promise.all([
           page.waitForEvent('download'),
-          act('??????', () => page.getByRole('button', { name: '??' }).click()),
+          act('导出研判摘要', () => page.getByRole('button', { name: '导出' }).click()),
         ]);
-        if (!download.suggestedFilename().endsWith('.csv')) throw new Error('?????? CSV?');
+        if (!download.suggestedFilename().endsWith('.csv')) throw new Error('导出文件不是 CSV。');
         for (let index = 0; index < 3; index += 1) {
-          await act(`???${index + 1}???`, () => page.locator('.compare-button').nth(index).click());
+          await act(`加入第${index + 1}个候选`, () => page.locator('.compare-button').nth(index).click());
         }
-        await act('??????', () => page.getByRole('button', { name: '????' }).click());
+        await act('打开区域对比', () => page.getByRole('button', { name: '打开对比' }).click());
         await page.locator('.compare-modal').waitFor({ state: 'visible' });
         const comparedRegions = await page.locator('.compare-row-head .compare-region-head').count();
-        if (comparedRegions !== 3) throw new Error(`??????? ${comparedRegions}???? 3?`);
-        await act('??????', () => page.getByRole('button', { name: '??????' }).click());
+        if (comparedRegions !== 3) throw new Error(`对比区域数量为 ${comparedRegions}，预期为 3。`);
+        await act('关闭区域对比', () => page.getByRole('button', { name: '关闭对比窗口' }).click());
         return { comparedRegions, exportFilename: download.suggestedFilename() };
       },
     );
@@ -351,8 +351,8 @@ try {
       browser,
       {
         id: 'renter-mobile',
-        persona: '???????',
-        task: '??????????????????????',
+        persona: '手机端通勤用户',
+        task: '查看地图摘要，收起并恢复筛选，再调整通勤条件',
         viewport: { width: 390, height: 844 },
         overlapPairs: [
           ['.map-insight-panel', '.maplibregl-ctrl-top-right'],
@@ -362,14 +362,14 @@ try {
       },
       async ({ page, act }) => {
         const initialMapHeight = await page.locator('.map-pane').evaluate((element) => Math.round(element.getBoundingClientRect().height));
-        if (initialMapHeight < 280) throw new Error(`???????? ${initialMapHeight}px?`);
-        await act('??????', () => page.locator('.mobile-filter-toggle').click());
-        if (await page.locator('.filter-content').isVisible()) throw new Error('????????');
-        await act('??????', () => page.locator('.mobile-filter-toggle').click());
-        if (!(await page.locator('.filter-content').isVisible())) throw new Error('????????');
-        await act('??60????', () => page.getByRole('button', { name: '60 ?' }).click());
+        if (initialMapHeight < 280) throw new Error(`移动地图高度只有 ${initialMapHeight}px。`);
+        await act('收起居住约束', () => page.locator('.mobile-filter-toggle').click());
+        if (await page.locator('.filter-content').isVisible()) throw new Error('移动筛选未收起。');
+        await act('恢复居住约束', () => page.locator('.mobile-filter-toggle').click());
+        if (!(await page.locator('.filter-content').isVisible())) throw new Error('移动筛选未恢复。');
+        await act('设置60分钟通勤', () => page.getByRole('button', { name: '60 分' }).click());
         const candidates = await page.locator('.result-card').count();
-        if (candidates === 0) throw new Error('???????????????');
+        if (candidates === 0) throw new Error('移动端调整通勤后没有候选区域。');
         return { initialMapHeight, candidates };
       },
     );
@@ -392,7 +392,7 @@ try {
       averageScore,
       criticalIssues,
       warnings,
-      verdict: criticalIssues === 0 && completed === scenarioResults.length ? '???????' : '??????',
+      verdict: criticalIssues === 0 && completed === scenarioResults.length ? '可进入人工评审' : '需要继续改进',
     },
     feedback,
     scenarios: scenarioResults,
