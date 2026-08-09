@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl, { type GeoJSONSource, type Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Destination, ExploredRegion } from '../types';
+import fallbackMapImage from '../assets/shenzhen-map-fallback.jpg';
 
 interface ShenzhenMapProps {
   regions: ExploredRegion[];
@@ -81,6 +82,12 @@ function lineCollection(region: ExploredRegion | undefined, destination: Destina
   };
 }
 
+function degradedPosition(lng: number, lat: number) {
+  const left = Math.max(3, Math.min(97, ((lng - 113.72) / 0.76) * 100));
+  const top = Math.max(4, Math.min(96, (1 - (lat - 22.36) / 0.52) * 100));
+  return { left: `${left}%`, top: `${top}%` };
+}
+
 export function ShenzhenMap({
   regions,
   destination,
@@ -114,13 +121,39 @@ export function ShenzhenMap({
       attributionControl: false,
     });
     let fallbackAttempted = false;
+    let styleErrorCount = 0;
+    let initialReadyTimer: ReturnType<typeof setTimeout> | undefined;
+    let primaryStyleTimer: ReturnType<typeof setTimeout> | undefined;
     let fallbackFailureTimer: ReturnType<typeof setTimeout> | undefined;
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
+    // Keep the decision workspace usable when an external style endpoint stalls.
+    initialReadyTimer = setTimeout(() => {
+      setStyleFailed(true);
+      setStyleReady(true);
+    }, 7_000);
+
+    const activateFallback = () => {
+      if (map.isStyleLoaded() || fallbackAttempted) return;
+      fallbackAttempted = true;
+      styleErrorCount = 0;
+      map.setStyle(fallbackStyle);
+      fallbackFailureTimer = setTimeout(() => {
+        if (!map.isStyleLoaded()) {
+          setStyleFailed(true);
+          setStyleReady(true);
+        }
+      }, 10_000);
+    };
+
+    primaryStyleTimer = setTimeout(activateFallback, 8_000);
+
     map.on('load', () => {
+      if (initialReadyTimer) clearTimeout(initialReadyTimer);
+      if (primaryStyleTimer) clearTimeout(primaryStyleTimer);
       if (fallbackFailureTimer) clearTimeout(fallbackFailureTimer);
-      setStyleFailed(false);
+      setStyleFailed(styleErrorCount >= 3);
       setStyleReady(true);
       const current = valuesRef.current;
       map.addSource('regions', {
@@ -215,18 +248,20 @@ export function ShenzhenMap({
       }
     });
     map.on('error', () => {
-      if (map.isStyleLoaded() || fallbackAttempted) return;
-      fallbackAttempted = true;
-      map.setStyle(fallbackStyle);
-      fallbackFailureTimer = setTimeout(() => {
-        if (!map.isStyleLoaded()) setStyleFailed(true);
-      }, 10_000);
+      styleErrorCount += 1;
+      if (styleErrorCount >= 3) {
+        setStyleFailed(true);
+        setStyleReady(true);
+      }
+      activateFallback();
     });
 
     const resizeObserver = new ResizeObserver(() => map.resize());
     resizeObserver.observe(containerRef.current);
 
     return () => {
+      if (initialReadyTimer) clearTimeout(initialReadyTimer);
+      if (primaryStyleTimer) clearTimeout(primaryStyleTimer);
       if (fallbackFailureTimer) clearTimeout(fallbackFailureTimer);
       resizeObserver.disconnect();
       map.remove();
@@ -266,19 +301,38 @@ export function ShenzhenMap({
   }, [workPointMode]);
 
   return (
-    <div className={`map-surface${workPointMode ? ' is-picking' : ''}`}>
-      <div ref={containerRef} className="map-canvas" aria-label="深圳候选居住区域地图" />
-      {!styleReady && !styleFailed && <div className="map-loading">正在载入深圳地图…</div>}
+    <div
+      className={`map-surface${workPointMode ? ' is-picking' : ''}${styleFailed ? ' is-degraded' : ''}`}
+      style={styleFailed ? { backgroundImage: `url(${fallbackMapImage})` } : undefined}
+    >
+      <div ref={containerRef} className="map-canvas" aria-label="??????????" />
       {styleFailed && (
-        <div className="map-loading map-error">
-          底图暂未载入，区域数据和筛选仍可在左侧使用
+        <div className="degraded-markers" aria-label="??????">
+          {regions.map((region) => (
+            <button
+              type="button"
+              key={region.id}
+              className={`degraded-point ${region.kind}${region.id === selectedId ? ' is-selected' : ''}`}
+              style={degradedPosition(region.lng, region.lat)}
+              onClick={() => onSelect(region.id)}
+              aria-label={`?????${region.name}`}
+              title={region.name}
+            />
+          ))}
+          <span className="degraded-work-point" style={degradedPosition(destination.lng, destination.lat)} aria-label="????" />
         </div>
       )}
-      {workPointMode && <div className="pick-hint">在地图上点击新的工作地点</div>}
+      {!styleReady && !styleFailed && <div className="map-loading">?????????</div>}
+      {styleFailed && !selectedId && (
+        <div className="map-degraded-note">
+          ?????????????????????
+        </div>
+      )}
+      {workPointMode && <div className="pick-hint">????????????</div>}
       <div className="map-attribution">
-        区域数据：<a href="https://opendata.sz.gov.cn/" target="_blank" rel="noreferrer">深圳市政府数据开放平台</a>
-        <span> · </span>
-        底图：<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
+        ?????<a href="https://opendata.sz.gov.cn/" target="_blank" rel="noreferrer">???????????</a>
+        <span> ? </span>
+        ???<a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a> / <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
       </div>
     </div>
   );
