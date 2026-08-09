@@ -11,6 +11,7 @@ import {
   Crosshair,
   Download,
   Footprints,
+  Gauge,
   Heart,
   House,
   Info,
@@ -21,6 +22,7 @@ import {
   RotateCcw,
   Scale,
   SlidersHorizontal,
+  Sparkles,
   TrainFront,
   X,
 } from 'lucide-react';
@@ -252,6 +254,7 @@ export default function App() {
     () => sortRegions(savedOnly ? eligible.filter((region) => favorites.has(region.id)) : eligible, sortMode),
     [eligible, favorites, savedOnly, sortMode],
   );
+  const bestRegion = results[0] ?? null;
   const selectedRegion = eligible.find((region) => region.id === selectedId) ?? null;
   const compareRegions = compareIds
     .map((id) => explored.find((region) => region.id === id))
@@ -437,6 +440,14 @@ export default function App() {
                   {filtersOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
               </div>
+            </div>
+            <div className="constraint-status">
+              <div className="constraint-status-icon"><Gauge size={15} /></div>
+              <div>
+                <strong>{eligible.length} 个区域满足当前约束</strong>
+                <span>预算 ¥{formatCurrency(filters.budget)} · 最长通勤 {filters.maxCommute} 分钟</span>
+              </div>
+              <span className="constraint-status-dot" title="筛选结果已更新" />
             </div>
             <div className={`filter-content${filtersOpen ? '' : ' is-collapsed'}`}>
               <div className="work-section">
@@ -709,6 +720,31 @@ export default function App() {
             <span><i className="legend-dot community" />小区</span>
             <span><i className="legend-dot village" />城中村</span>
             <span><i className="legend-dot work" />工作地点</span>
+          </div>
+
+          <div className={`map-insight-panel${selectedRegion ? ' is-secondary' : ''}`} aria-label="综合最优方案">
+            <div className="map-insight-header">
+              <span><Sparkles size={13} />综合最优方案</span>
+              <b>实时筛选</b>
+            </div>
+            {bestRegion ? (
+              <>
+                <strong className="map-insight-title">{bestRegion.name}</strong>
+                <p>{bestRegion.district} · {bestRegion.rentUnit} · 距工作地 {bestRegion.commute.distanceKm} 公里</p>
+                <div className="map-insight-metrics">
+                  <div><strong>{bestRegion.fitScore}</strong><span>匹配度</span></div>
+                  <div><strong>¥{formatCurrency(Math.max(0, filters.budget - bestRegion.monthlyRent))}</strong><span>预算余量 / 月</span></div>
+                  <div><strong>{bestRegion.commute.totalMinutes} 分</strong><span>通勤估算</span></div>
+                </div>
+                <div className="map-insight-score">
+                  <span>约束匹配</span>
+                  <i><em style={{ width: `${Math.min(100, bestRegion.fitScore)}%` }} /></i>
+                  <b>{bestRegion.fitScore}%</b>
+                </div>
+              </>
+            ) : (
+              <p className="map-insight-empty">当前条件暂无候选，请放宽预算或通勤约束。</p>
+            )}
           </div>
 
           {selectedRegion && (
