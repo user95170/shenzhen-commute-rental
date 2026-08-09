@@ -255,6 +255,7 @@ export default function App() {
     [eligible, favorites, savedOnly, sortMode],
   );
   const bestRegion = results[0] ?? null;
+  const insightRegions = results.slice(0, 4);
   const selectedRegion = eligible.find((region) => region.id === selectedId) ?? null;
   const compareRegions = compareIds
     .map((id) => explored.find((region) => region.id === id))
@@ -778,6 +779,75 @@ export default function App() {
             通勤为区域级原型估算，待高德门到门精算
           </div>
         </section>
+
+        <aside className="insight-sidebar" aria-label="区域洞察">
+          <div className="insight-sidebar-header">
+            <div>
+              <span>方案洞察</span>
+              <h2>职住平衡</h2>
+            </div>
+            <span className="insight-live-badge"><i />已更新</span>
+          </div>
+
+          <section className="insight-hero">
+            <div className="insight-section-kicker"><Sparkles size={13} />首选区域</div>
+            {bestRegion ? (
+              <>
+                <div className="insight-hero-title-row">
+                  <div>
+                    <strong>{bestRegion.name}</strong>
+                    <span>{bestRegion.district} · {bestRegion.street}</span>
+                  </div>
+                  <div className="insight-score-badge"><b>{bestRegion.fitScore}</b><span>匹配分</span></div>
+                </div>
+                <div className="insight-hero-meta">
+                  <span>¥{formatCurrency(bestRegion.monthlyRent)}<small>/月参考</small></span>
+                  <span>{bestRegion.commute.totalMinutes}<small>分钟通勤</small></span>
+                  <span>{bestRegion.commute.transfers}<small>次换乘</small></span>
+                </div>
+                <button type="button" className="insight-primary-action" onClick={() => setSelectedId(bestRegion.id)}>
+                  <MapPin size={14} />在地图中定位
+                </button>
+              </>
+            ) : (
+              <div className="insight-empty">当前没有满足约束的区域。可以适当放宽预算或通勤时间。</div>
+            )}
+          </section>
+
+          <section className="insight-section">
+            <div className="insight-section-heading">
+              <div><span>方案概览</span><small>{analysisSummary.districts} 个行政区覆盖</small></div>
+              <Gauge size={15} />
+            </div>
+            <div className="insight-stat-grid">
+              <div><strong>{analysisSummary.eligible}</strong><span>候选区域</span></div>
+              <div><strong>¥{analysisSummary.medianRent ? formatCurrency(analysisSummary.medianRent) : '—'}</strong><span>租金中位 / 月</span></div>
+              <div><strong>{analysisSummary.medianCommute || '—'}<small>{analysisSummary.medianCommute ? ' 分钟' : ''}</small></strong><span>通勤中位</span></div>
+              <div><strong>{filters.maxWalk}<small> 分钟</small></strong><span>步行上限</span></div>
+            </div>
+          </section>
+
+          <section className="insight-section insight-ranking-section">
+            <div className="insight-section-heading">
+              <div><span>候选排名</span><small>按综合匹配度排序</small></div>
+              <span className="insight-count">{results.length}</span>
+            </div>
+            <div className="insight-ranking-list">
+              {insightRegions.map((region, index) => (
+                <button type="button" className={`insight-ranking-row${selectedId === region.id ? ' is-active' : ''}`} key={region.id} onClick={() => setSelectedId(region.id)}>
+                  <b>{String(index + 1).padStart(2, '0')}</b>
+                  <span className="insight-ranking-name"><strong>{region.name}</strong><small>{region.district} · ¥{formatCurrency(region.monthlyRent)}/月</small></span>
+                  <span className="insight-ranking-score">{region.fitScore}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <div className="insight-footer-note">
+            <Info size={14} />
+            <span>租金采用 {artifact.meta.referenceYear} 年官方参考价，通勤时间为区域级原型估算。</span>
+          </div>
+        </aside>
       </div>
       {comparisonOpen && (
         <ComparisonDialog
